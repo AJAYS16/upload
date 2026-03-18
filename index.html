@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Upload</title>
+</head>
+<body>
+
+  <h2>Upload File</h2>
+
+  <input type="file" id="fileInput">
+  <button onclick="uploadFile()">Upload</button>
+
+  <p id="status"></p>
+
+  <script>
+    async function uploadFile() {
+      const file = document.getElementById("fileInput").files[0];
+
+      if (!file) {
+        document.getElementById("status").innerText = "Select a file";
+        return;
+      }
+
+      const formData = new FormData();
+      formData.append("file", file);
+      formData.append("upload_preset", "uploadwe");
+
+      const res = await fetch("https://api.cloudinary.com/v1_1/dnpkqespf/upload", {
+        method: "POST",
+        body: formData
+      });
+
+      const data = await res.json();
+
+      document.getElementById("status").innerText = "Uploaded Successfully";
+
+      console.log("File URL:", data.secure_url);
+
+      // Optional: show image if uploaded
+      if (data.secure_url) {
+        const img = document.createElement("img");
+        img.src = data.secure_url;
+        img.width = 200;
+        document.body.appendChild(img);
+      }
+    }
+  </script>
+
+</body>
+</html>
